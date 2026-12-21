@@ -1,9 +1,11 @@
+from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib import messages
-from .models import Activity, MemberProfile, ActivityImage
+from .models import Activity, MemberProfile, ActivityImage, Announcement, ScheduleEvent, EventRSVP
 from .forms import MemberRegistrationForm
+from django.db.models import Q
 
 def is_s5(user):
     if not user.is_authenticated:
@@ -39,15 +41,29 @@ def profile_view(request):
         else:
             messages.error(request, "Invalid NPM or password.")
 
-    # Handle Profile Picture Upload for logged-in members
-    if request.method == 'POST' and 'upload_avatar' in request.POST and request.user.is_authenticated:
-        uploaded_file = request.FILES.get('profile_picture')
-        if uploaded_file and hasattr(request.user, 'profile'):
-            request.user.profile.profile_picture = uploaded_file
-            request.user.profile.save()
-            messages.success(request, "Profile picture updated!")
-        return redirect('main:profile')
+    # Handle Edit Profile (Email + Profile Picture) for logged-in members
+    if request.method == 'POST' and 'edit_profile' in request.POST and request.user.is_authenticated:
+        if hasattr(request.user, 'profile'):
+            profile = request.user.profile
+            new_email = request.POST.get('campus_email', '').strip()
+            uploaded_file = request.FILES.get('profile_picture')
 
+            # Check if another member already uses this email
+            if new_email and new_email != profile.campus_email:
+                if MemberProfile.objects.filter(campus_email=new_email).exclude(id=profile.id).exists():
+                    messages.error(request, "That campus email is already in use by another member.")
+                    return redirect('main:profile')
+                profile.campus_email = new_email
+                request.user.email = new_email
+                request.user.save()
+
+            if uploaded_file:
+                profile.profile_picture = uploaded_file
+
+            profile.save()
+            messages.success(request, "Profile updated successfully!")
+        return redirect('main:profile')
+    
     context = {
         'is_s5': is_s5(request.user),
         'pending_members': MemberProfile.objects.filter(role='PENDING') if is_s5(request.user) else None,
@@ -164,3 +180,149 @@ def delete_activity(request, activity_id):
     activity.delete()
     messages.info(request, "Activity deleted.")
     return redirect('main:activities')
+
+def dashboard_view(request):
+    # Only logged-in verified members (Organik or S5) can access
+    if not request.user.is_authenticated:
+        messages.warning(request, "Please log in to access the member dashboard.")
+        return redirect('main:profile')
+
+    now = timezone.now()
+    upcoming_events = ScheduleEvent.objects.filter(event_date__gte=now)
+
+    # Map current user's RSVP status to each event
+    user_rsvps = {
+        rsvp.event_id: rsvp
+        for rsvp in EventRSVP.objects.filter(user=request.user, event__in=upcoming_events)
+    }
+    for event in upcoming_events:
+        event.my_rsvp = user_rsvps.get(event.id)
+
+    context = {
+        'is_s5': is_s5(request.user),
+        'active_organik_count': MemberProfile.objects.exclude(role='PENDING').count(),
+        'pending_count': MemberProfile.objects.filter(role='PENDING').count(),
+        'activity_count': Activity.objects.count(),
+        'next_event': upcoming_events.first(),
+        'announcements': Announcement.objects.all()[:6],
+        'upcoming_events': upcoming_events,
+    }
+    return render(request, 'dashboard.html', context)
+
+
+def post_announcement(request):
+    if not is_s5(request.user) or request.method != 'POST':
+        return redirect('main:dashboard')
+
+    title = request.POST.get('title', '').strip()
+    content = request.POST.get('content', '').strip()
+    is_pinned = request.POST.get('is_pinned') == 'on'
+
+    if title and content:
+        Announcement.objects.create(
+            title=title,
+            content=content,
+            author=request.user,
+            is_pinned=is_pinned
+        )
+        messages.success(request, "Announcement posted.")
+    return redirect('main:dashboard')
+
+
+def delete_announcement(request, ann_id):
+    if not is_s5(request.user) or request.method != 'POST':
+        return redirect('main:dashboard')
+
+    ann = get_object_or_404(Announcement, id=ann_id)
+    ann.delete()
+    messages.info(request, "Announcement removed.")
+    return redirect('main:dashboard')
+
+
+def create_schedule(request):
+    if not is_s5(request.user) or request.method != 'POST':
+        return redirect('main:dashboard')
+
+    title = request.POST.get('title', '').strip()
+    event_date = request.POST.get('event_date')
+    location = request.POST.get('location', '').strip()
+    dress_code = request.POST.get('dress_code', 'PDL')
+    notes = request.POST.get('notes', '').strip()
+
+    if title and event_date and location:
+        ScheduleEvent.objects.create(
+            title=title,
+            event_date=event_date,
+            location=location,
+            dress_code=dress_code,
+            notes=notes
+        )
+        messages.success(request, "Training / Duty schedule added.")
+    return redirect('main:dashboard')
+
+
+def submit_rsvp(request, event_id):
+    if not request.user.is_authenticated or request.method != 'POST':
+        return redirect('main:dashboard')
+
+    event = get_object_or_404(ScheduleEvent, id=event_id)
+    status = request.POST.get('status')
+    reason = request.POST.get('reason', '').strip()
+
+    if status in ['HADIR', 'IZIN']:
+        EventRSVP.objects.update_or_create(
+            event=event,
+            user=request.user,
+            defaults={'status': status, 'reason': reason if status == 'IZIN' else ''}
+        )
+        messages.success(request, f"Attendance updated: {status} for {event.title}.")
+    return redirect('main:dashboard')
+
+def member_directory_view(request):
+    if not is_s5(request.user):
+        messages.error(request, "Access restricted to S5 administrators.")
+        return redirect('main:show_main')
+
+    query = request.GET.get('q', '').strip()
+    role_filter = request.GET.get('role', '').strip()
+
+    profiles = MemberProfile.objects.select_related('user').all().order_by('-id')
+
+    if query:
+        profiles = profiles.filter(
+            Q(full_name__icontains=query) |
+            Q(npm__icontains=query) |
+            Q(campus_email__icontains=query) |
+            Q(faculty__icontains=query) |
+            Q(program_degree__icontains=query) |
+            Q(entry_year__icontains=query)
+        )
+
+    if role_filter in ['PENDING', 'ORGANIK', 'S5']:
+        profiles = profiles.filter(role=role_filter)
+
+    context = {
+        'profiles': profiles,
+        'query': query,
+        'role_filter': role_filter,
+        'total_count': profiles.count(),
+    }
+    return render(request, 'member_directory.html', context)
+
+def delete_member_view(request, profile_id):
+    if not is_s5(request.user) or request.method != 'POST':
+        return redirect('main:member_directory')
+
+    profile = get_object_or_404(MemberProfile, id=profile_id)
+
+    # Prevent S5 from accidentally deleting their own account
+    if profile.user == request.user:
+        messages.error(request, "You cannot delete your own active S5 account.")
+        return redirect('main:member_directory')
+
+    full_name = profile.full_name
+    user = profile.user
+    profile.delete()
+    user.delete()
+    messages.info(request, f"User '{full_name}' has been permanently deleted.")
+    return redirect('main:member_directory')

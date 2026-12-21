@@ -1,25 +1,8 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - Resimen Mahasiswa</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-<body style="background-color: #f3f4f6;">
+{% extends 'base.html' %}
 
-    <header class="top-header">
-        <div class="header-left">
-            <a href="{% url 'main:show_main' %}" class="brand-logo">Resimen Mahasiswa</a>
-        </div>
-        <nav class="header-nav">
-            <a href="{% url 'main:show_main' %}">Home</a>
-            {% if user.is_authenticated %}
-                <a href="{% url 'main:logout' %}" class="btn-login">Logout</a>
-            {% endif %}
-        </nav>
-    </header>
+{% block title %}Profiles - Resimen Mahasiswa{% endblock %}
+
+{% block content %}
 
     <main class="auth-page-wrapper">
         {% for message in messages %}
@@ -81,15 +64,12 @@
                     </div>
 
                     {% if user.profile %}
-                    <form method="POST" enctype="multipart/form-data" style="padding-top: 36px;">
-                        {% csrf_token %}
-                        <input type="hidden" name="upload_avatar" value="1">
-                        <label for="avatarInput" class="btn-approve" style="display: inline-block; cursor: pointer;">
-                            Change Photo
-                        </label>
-                        <input type="file" id="avatarInput" name="profile_picture" accept="image/*" style="display: none;" onchange="this.form.submit();">
-                    </form>
-                    {% endif %}
+                 <div style="padding-top: 36px;">
+                     <button type="button" onclick="document.getElementById('editProfileModal').classList.add('active')" class="btn-approve">
+                         Edit Profile
+                     </button>
+                 </div>
+                 {% endif %}
                 </div>
 
 
@@ -157,8 +137,39 @@
             </div>
             {% endif %}
         {% endif %}
+
+         {% if user.is_authenticated and user.profile %}
+        <!-- Edit Profile Modal -->
+        <div id="editProfileModal" class="modal-backdrop" onclick="if(event.target === this) this.classList.remove('active');">
+            <div class="modal-box" style="max-width: 460px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                    <h3 style="color: #111827;">Edit Profile</h3>
+                    <button type="button" onclick="document.getElementById('editProfileModal').classList.remove('active')" class="close-btn">&times;</button>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="edit_profile" value="1">
+
+                    <div class="form-group">
+                        <label>Campus Email</label>
+                        <input type="email" name="campus_email" value="{{ user.profile.campus_email }}" required>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 22px;">
+                        <label>Profile Picture (Optional)</label>
+                        <input type="file" name="profile_picture" accept="image/*">
+                        <small style="display: block; color: #6b7280; margin-top: 4px;">Leave blank to keep your current photo.</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary-full">Save Changes</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
     </main>
-</body>
-</html>
+
+    {% endblock %}
 
 

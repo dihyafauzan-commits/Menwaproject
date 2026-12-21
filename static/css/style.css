@@ -304,7 +304,8 @@ html {
 
 /* Centering Wrapper for Profile & Registration Pages */
 .auth-page-wrapper {
-    min-height: calc(100vh - 64px);
+    flex: 1;
+    width: 100%;
     margin-top: 64px;
     display: flex;
     flex-direction: column;
@@ -598,4 +599,96 @@ html {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.site-footer {
+    padding: 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--line);
+}
+
+/* Dashboard Announcements & RSVP Button States */
+.ann-card {
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    background-color: #ffffff;
+}
+
+.ann-card.pinned {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.btn-rsvp-hadir {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #111827;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: #ffffff;
+    color: #111827;
+}
+
+.btn-rsvp-hadir.active {
+    background-color: #111827;
+    color: #ffffff;
+}
+
+.btn-rsvp-izin {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #dc2626;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: #ffffff;
+    color: #dc2626;
+}
+
+.btn-rsvp-izin.active {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+/* Sticky Bottom Page Layout */
+body.page-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f3f4f6;
+}
+
+main.page-content {
+    flex: 1;
+    width: 100%;
+    padding-top: 90px;
+    padding-bottom: 48px;
+}
+
+/* Clean White Site Footer */
+.site-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    padding: 24px 20px;
+    color: #4b5563;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.footer-inner strong {
+    color: #111827;
 }

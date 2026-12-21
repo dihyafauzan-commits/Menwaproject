@@ -48,6 +48,63 @@ class MemberProfile(models.Model):
     program_degree = models.CharField(max_length=100)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='PENDING')
     profile_picture = models.ImageField(upload_to='profiles/', blank=True, null=True)
-    
+
     def __str__(self):
         return f"{self.full_name} ({self.npm}) - {self.role}"
+
+class Announcement(models.Model):
+    title = models.CharField(max_length=150)
+    content = models.TextField()
+    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    is_pinned = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-is_pinned', '-created_at']
+
+    def __str__(self):
+        return self.title
+
+
+class ScheduleEvent(models.Model):
+    DRESS_CODE_CHOICES = [
+        ('PDL', 'PDL (Pakaian Dinas Lapangan)'),
+        ('PDH', 'PDH (Pakaian Dinas Harian)'),
+        ('OLAHRAGA', 'Pakaian Olahraga / Latihan'),
+    ]
+
+    title = models.CharField(max_length=150)
+    event_date = models.DateTimeField()
+    location = models.CharField(max_length=150)
+    dress_code = models.CharField(max_length=20, choices=DRESS_CODE_CHOICES, default='PDL')
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['event_date']
+
+    def __str__(self):
+        return f"{self.title} ({self.event_date.strftime('%d %b %Y')})"
+
+    @property
+    def hadir_count(self):
+        return self.rsvps.filter(status='HADIR').count()
+
+    @property
+    def izin_count(self):
+        return self.rsvps.filter(status='IZIN').count()
+
+
+class EventRSVP(models.Model):
+    STATUS_CHOICES = [
+        ('HADIR', 'Hadir'),
+        ('IZIN', 'Izin'),
+    ]
+
+    event = models.ForeignKey(ScheduleEvent, on_delete=models.CASCADE, related_name='rsvps')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES)
+    reason = models.CharField(max_length=200, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('event', 'user')
