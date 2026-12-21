@@ -53,7 +53,12 @@
                 <div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
                         <h3 style="font-size: 1.08rem; color: #111827;">{{ profile.full_name }}</h3>
-                        <span style="font-size: 0.85rem; font-weight: 600; color: #4b5563;">({{ profile.npm }})</span>
+                        <span style="font-size: 0.82rem; font-weight: 700; color: #111827; background: #e5e7eb; padding: 2px 8px; border-radius: 4px;">
+                            {{ profile.primary_id_label }}: {{ profile.primary_id }}
+                        </span>
+                        {% if profile.diksar_id %}
+                            <span style="font-size: 0.8rem; color: #6b7280;">(NPM: {{ profile.npm }})</span>
+                        {% endif %}
                         {% if profile.role == 'S5' %}
                             <span class="role-badge s5">S5</span>
                         {% elif profile.role == 'ORGANIK' %}
@@ -71,20 +76,26 @@
             </div>
 
             <!-- S5 Decision Controls: Keep/Approve or Delete -->
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                {% if profile.role != 'PENDING' %}
+                <form method="POST" action="{% url 'main:assign_diksar_id' profile.id %}" style="display: flex; gap: 6px; align-items: center;">
+                    {% csrf_token %}
+                    <input type="text" name="diksar_id" value="{{ profile.diksar_id|default:'' }}"
+                        placeholder="Assign Diksar ID..."
+                        style="width: 145px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.82rem;">
+                    <button type="submit" class="btn-approve" style="padding: 6px 12px; font-size: 0.82rem;">Save ID</button>
+                </form>
+                {% endif %}
+
                 {% if profile.role == 'PENDING' %}
                     <form method="POST" action="{% url 'main:approve_member' profile.id %}">
                         {% csrf_token %}
                         <button type="submit" name="action" value="approve_organik" class="btn-approve">Keep & Approve</button>
                     </form>
-                {% else %}
-                    <span style="font-size: 0.82rem; font-weight: 600; color: #059669; background: #d1fae5; padding: 6px 12px; border-radius: 6px;">
-                        Verified
-                    </span>
                 {% endif %}
 
                 {% if profile.user != request.user %}
-                    <form method="POST" action="{% url 'main:delete_member' profile.id %}" onsubmit="return confirm('Permanently delete {{ profile.full_name }} ({{ profile.npm }})? This cannot be undone.');">
+                    <form method="POST" action="{% url 'main:delete_member' profile.id %}" onsubmit="return confirm('Permanently delete {{ profile.full_name }} ({{ profile.primary_id }})? This cannot be undone.');">
                         {% csrf_token %}
                         <button type="submit" class="btn-reject">Delete</button>
                     </form>

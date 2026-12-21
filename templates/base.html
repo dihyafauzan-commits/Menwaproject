@@ -13,14 +13,21 @@
     <header class="top-header">
         <div class="header-left">
             <button id="sidebarToggle" class="menu-btn" aria-label="Toggle Sidebar">&#9776;</button>
-            <a href="{% url 'main:show_main' %}" class="brand-logo">Resimen Mahasiswa</a>
+            <a href="{% url 'main:show_main' %}" class="brand-logos" title="Resimen Mahasiswa Wira Makara UI">
+                <img src="{% static 'img/logo-menwa.png' %}" alt="Logo Resimen Mahasiswa">
+                <img src="{% static 'img/logo-wiramakara.png' %}" alt="Logo Wira Makara UI">
+            </a>
         </div>
-        <nav class="header-nav">
-            <a href="{% url 'main:show_main' %}">Home</a>
+
+        <nav class="header-center">
+            <a href="{% url 'main:show_main' %}" class="{% if request.resolver_match.url_name == 'show_main' %}active{% endif %}">Home</a>
             {% if user.is_authenticated %}
-                <a href="{% url 'main:dashboard' %}">Dashboard</a>
+                <a href="{% url 'main:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
             {% endif %}
-            <a href="{% url 'main:activities' %}">Activities</a>
+            <a href="{% url 'main:activities' %}" class="{% if request.resolver_match.url_name == 'activities' %}active{% endif %}">Activities</a>
+        </nav>
+
+        <div class="header-right">
             {% if user.is_authenticated %}
                 <a href="{% url 'main:profile' %}" class="nav-avatar-btn" title="View Profile">
                     {% if user.profile.profile_picture %}
@@ -32,33 +39,36 @@
             {% else %}
                 <a href="{% url 'main:profile' %}" class="btn-login">Log in</a>
             {% endif %}
-        </nav>
+        </div>
     </header>
 
-    <!-- Shared Collapsible Sidebar (Available on All Pages) -->
+    <!-- Shared Collapsible Sidebar -->
     <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
             <span>Navigation</span>
             <button id="closeSidebar" class="close-btn">&times;</button>
         </div>
+
         <ul class="sidebar-links">
             <li><a href="{% url 'main:show_main' %}">Home</a></li>
             {% if user.is_authenticated %}
-                <li><a href="{% url 'main:dashboard' %}">Command Dashboard</a></li>
-            {% endif %}
-            <li><a href="{% url 'main:activities' %}">Activities</a></li>
-            <li><a href="{% url 'main:profile' %}">Member Profile</a></li>
-            {% if user.is_authenticated %}
-                <li><a href="{% url 'main:logout' %}" style="color: #dc2626;">Logout</a></li>
-            {% endif %}
-             {% if user.is_authenticated %}
                 <li><a href="{% url 'main:dashboard' %}">Command Dashboard</a></li>
                 {% if user.is_superuser or user.profile.role == 'S5' %}
                     <li><a href="{% url 'main:member_directory' %}">Member Directory (S5)</a></li>
                 {% endif %}
             {% endif %}
+            <li><a href="{% url 'main:calendar' %}">Calendar</a></li>
+            <li><a href="{% url 'main:activities' %}">Activities</a></li>
+            <li><a href="{% url 'main:profile' %}">Member Profile</a></li>
         </ul>
+
+        {% if user.is_authenticated %}
+        <div class="sidebar-footer">
+            <a href="{% url 'main:logout' %}">Logout</a>
+        </div>
+        {% endif %}
     </aside>
+
 
     <!-- Page-Specific Content Goes Here -->
     {% block content %}{% endblock %}
@@ -71,7 +81,7 @@
                 <p>Campus UI Jl. RM Pandji Soerachman, RW.3, RT.RW.3/RW.3, Srengseng Sawah, Kec. Jagakarsa, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 16424</p>
             </div>
             <div>
-                <p>&copy; Resimen Mahasiswa, Wira Makara, Universitas Indonesia.</p>
+                <p>&copy; 2027 Resimen Mahasiswa, Wira Makara, Universitas Indonesia.</p>
             </div>
         </div>
     </footer>

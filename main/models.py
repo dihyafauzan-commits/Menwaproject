@@ -42,12 +42,21 @@ class MemberProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     full_name = models.CharField(max_length=150)
     npm = models.CharField(max_length=20, unique=True)
+    diksar_id = models.CharField(max_length=30, unique=True, blank=True, null=True)
     campus_email = models.EmailField(unique=True)
     entry_year = models.PositiveIntegerField()
     faculty = models.CharField(max_length=100)
     program_degree = models.CharField(max_length=100)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='PENDING')
     profile_picture = models.ImageField(upload_to='profiles/', blank=True, null=True)
+
+    @property
+    def primary_id(self):
+        return self.diksar_id if self.diksar_id else self.npm
+
+    @property
+    def primary_id_label(self):
+        return "Diksar ID" if self.diksar_id else "NPM"
 
     def __str__(self):
         return f"{self.full_name} ({self.npm}) - {self.role}"
@@ -108,3 +117,44 @@ class EventRSVP(models.Model):
 
     class Meta:
         unique_together = ('event', 'user')
+
+class DutyRoster(models.Model):
+    DAY_CHOICES = [
+        (0, 'Senin (Monday)'),
+        (1, 'Selasa (Tuesday)'),
+        (2, 'Rabu (Wednesday)'),
+        (3, 'Kamis (Thursday)'),
+        (4, 'Jumat (Friday)'),
+        (5, 'Sabtu (Saturday)'),
+        (6, 'Minggu (Sunday)'),
+    ]
+
+    day_of_week = models.IntegerField(choices=DAY_CHOICES, unique=True)
+    members = models.ManyToManyField(MemberProfile, blank=True, related_name='duty_days')
+    notes = models.CharField(max_length=150, blank=True, help_text="e.g. Piket Markas / Jaga Mako")
+
+    class Meta:
+        ordering = ['day_of_week']
+
+    def __str__(self):
+        return self.get_day_of_week_display()
+
+class CalendarNote(models.Model):
+    COLOR_CHOICES = [
+        ('GREEN', 'Forest Green (Organization Milestone / Briefing)'),
+        ('AMBER', 'Amber Gold (Important Reminder / Deadline)'),
+        ('RED', 'Crimson Red (Holiday / High-Alert Day)'),
+    ]
+
+    title = models.CharField(max_length=150)
+    date = models.DateField()
+    color = models.CharField(max_length=10, choices=COLOR_CHOICES, default='GREEN')
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['date']
+
+    def __str__(self):
+        return f"{self.title} ({self.date})"
+

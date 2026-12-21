@@ -80,7 +80,7 @@
                 {% endfor %}
             </section>
 
-                        <!-- 3. Upcoming Training & Duty Schedule with RSVP -->
+            <!-- 3. Upcoming Training & Duty Schedule with RSVP -->
             <section style="background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                     <h2 style="font-size: 1.25rem; color: #111827;">Training & Duty Schedule</h2>
@@ -123,6 +123,50 @@
                 {% empty %}
                     <p style="color: #6b7280; padding: 12px 0;">No upcoming training or duty scheduled.</p>
                 {% endfor %}
+            </section>
+
+            <!-- Today's Duty Roll Card (Auto-switches daily) -->
+            <section style="background: #ffffff; padding: 22px 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 24px; border-left: 5px solid #3b1e54;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px;">
+                    <div>
+                        <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: #3b1e54; letter-spacing: 0.4px;">
+                            On Duty Today &middot; {{ todays_duty.get_day_of_week_display }} ({{ today_date|date:"d M Y" }})
+                        </span>
+                        <h2 style="font-size: 1.25rem; color: #111827; margin-top: 2px;">
+                            Piket Markas / Duty Roll
+                            {% if todays_duty.notes %}
+                                <span style="font-size: 0.88rem; font-weight: 500; color: #6b7280;">&mdash; {{ todays_duty.notes }}</span>
+                            {% endif %}
+                        </h2>
+                    </div>
+
+                    {% if is_s5 %}
+                        <button type="button" onclick="document.getElementById('dutyModal').classList.add('active')" class="btn-approve">
+                            Manage Weekly Duty Roll
+                        </button>
+                    {% endif %}
+                </div>
+
+                <!-- List of Organik Assigned to Today -->
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    {% for member in todays_duty.members.all %}
+                        <div style="display: flex; align-items: center; gap: 10px; background: #f4f5f2; border: 1px solid #e5e7eb; padding: 8px 14px; border-radius: 999px;">
+                            <div style="width: 30px; height: 30px; border-radius: 50%; background: #3b1e54; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; overflow: hidden;">
+                                {% if member.profile_picture %}
+                                    <img src="{{ member.profile_picture.url }}" alt="{{ member.full_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    {{ member.full_name|slice:":1"|upper }}
+                                {% endif %}
+                            </div>
+                            <div>
+                                <span style="font-weight: 600; font-size: 0.9rem; color: #111827;">{{ member.full_name }}</span>
+                                <span style="font-size: 0.78rem; color: #6b7280; margin-left: 4px;">({{ member.primary_id }})</span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p style="color: #6b7280; font-size: 0.92rem;">No Organik assigned to duty for today.</p>
+                    {% endfor %}
+                </div>
             </section>
         </div>
     </main>
@@ -191,6 +235,76 @@
             </form>
         </div>
     </div>
+
+        <!-- S5 Manage Weekly Duty Roll Modal -->
+    <div id="dutyModal" class="modal-backdrop" onclick="if(event.target === this) this.classList.remove('active');">
+        <div class="modal-box" style="max-width: 560px; max-height: 85vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3>Assign Weekly Duty Roll</h3>
+                <button type="button" onclick="document.getElementById('dutyModal').classList.remove('active')" class="close-btn">&times;</button>
+            </div>
+
+            <!-- Day Selector Form -->
+            <form method="POST" action="{% url 'main:update_duty_roster' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Select Day of Week</label>
+                    <select id="dutyDaySelect" name="day_of_week" onchange="loadDayAssignments()" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                        {% for day_obj in full_roster %}
+                            <option value="{{ day_obj.day_of_week }}">{{ day_obj.get_day_of_week_display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Duty Note / Post (Optional)</label>
+                    <input type="text" id="dutyNotesInput" name="notes" placeholder="e.g. Piket Mako Wira Makara">
+                </div>
+
+                <div class="form-group">
+                    <label>Select Organik Members on Duty</label>
+                    <div style="max-height: 220px; overflow-y: auto; border: 1px solid #d1d5db; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+                        {% for m in verified_members %}
+                            <label style="display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 0.9rem; cursor: pointer;">
+                                <input type="checkbox" class="duty-member-checkbox" name="member_ids" value="{{ m.id }}">
+                                <span>{{ m.full_name }} <small style="color: #6b7280;">({{ m.primary_id }})</small></span>
+                            </label>
+                        {% empty %}
+                            <span style="color: #6b7280; font-size: 0.88rem;">No verified Organik members available yet.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary-full">Save Day Assignment</button>
+            </form>
+
+            <!-- Hidden Roster Data so Switching Days Pre-checks Current Assignments -->
+            <div style="display: none;">
+                {% for day_obj in full_roster %}
+                    <div id="roster-day-{{ day_obj.day_of_week }}"
+                        data-notes="{{ day_obj.notes }}"
+                        data-members="{% for m in day_obj.members.all %}{{ m.id }},{% endfor %}">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadDayAssignments() {
+            const dayVal = document.getElementById('dutyDaySelect').value;
+            const dataDiv = document.getElementById(`roster-day-${dayVal}`);
+            if (!dataDiv) return;
+
+            document.getElementById('dutyNotesInput').value = dataDiv.getAttribute('data-notes') || '';
+            const assignedIds = (dataDiv.getAttribute('data-members') || '').split(',').filter(Boolean);
+
+            document.querySelectorAll('.duty-member-checkbox').forEach(cb => {
+                cb.checked = assignedIds.includes(cb.value);
+            });
+        }
+        window.addEventListener('DOMContentLoaded', loadDayAssignments);
+    </script>
     {% endif %}
 
     {% endblock %}

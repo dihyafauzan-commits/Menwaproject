@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Calendar - Resimen Mahasiswa{% endblock %}
+
+{% block content %}
+<main class="section-container page-content" style="padding-left: 20px; padding-right: 20px;">
+    {% for message in messages %}
+        <div style="padding: 12px 16px; margin-bottom: 20px; border-radius: 8px; background: #111827; color: #ffffff;">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <!-- Top Title, Month Switcher & S5 Mark Date Button -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h1 style="font-size: 1.85rem; color: #111827;">{{ month_name }} {{ year }}</h1>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-size: 0.82rem; color: #4b5563;">
+                <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span style="width: 12px; height: 12px; border-radius: 3px; background: #3b1e54; display: inline-block;"></span> Training & Duty Schedule
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span style="width: 12px; height: 12px; border-radius: 3px; background: #1e4620; display: inline-block;"></span> Milestone / Briefing
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span style="width: 12px; height: 12px; border-radius: 3px; background: #b45309; display: inline-block;"></span> Reminder / Deadline
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span style="width: 12px; height: 12px; border-radius: 3px; background: #b91c1c; display: inline-block;"></span> Holiday / High-Alert
+                </span>
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <a href="?year={{ prev_year }}&month={{ prev_month }}" style="padding: 8px 14px; background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; text-decoration: none; color: #111827; font-weight: 600; font-size: 0.88rem;">&larr; Prev</a>
+            <a href="{% url 'main:calendar' %}" style="padding: 8px 14px; background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; text-decoration: none; color: #111827; font-weight: 600; font-size: 0.88rem;">Today</a>
+            <a href="?year={{ next_year }}&month={{ next_month }}" style="padding: 8px 14px; background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; text-decoration: none; color: #111827; font-weight: 600; font-size: 0.88rem;">Next &rarr;</a>
+
+            {% if is_s5 %}
+                <button type="button" onclick="document.getElementById('markDateModal').classList.add('active')" class="btn-approve" style="margin-left: 6px;">
+                    + Mark Date
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 7-Column Monthly Calendar Grid -->
+    <div class="calendar-wrapper">
+        <div class="calendar-grid">
+            <div class="calendar-day-header">Mon</div>
+            <div class="calendar-day-header">Tue</div>
+            <div class="calendar-day-header">Wed</div>
+            <div class="calendar-day-header">Thu</div>
+            <div class="calendar-day-header">Fri</div>
+            <div class="calendar-day-header">Sat</div>
+            <div class="calendar-day-header">Sun</div>
+
+            {% for week in month_weeks %}
+                {% for cell in week %}
+                    {% if cell.day == 0 %}
+                        <div class="calendar-cell empty"></div>
+                    {% else %}
+                        <div class="calendar-cell {% if cell.is_today %}today{% endif %} {% if cell.is_sunday %}sunday{% endif %}">
+                            <span class="day-number">{{ cell.day }}</span>
+                            {% for item in cell.items %}
+                                <button type="button"
+                                    class="cal-pill {{ item.color_class }}"
+                                    data-id="{{ item.id }}"
+                                    data-type="{{ item.type }}"
+                                    data-title="{{ item.title }}"
+                                    data-subtitle="{{ item.subtitle }}"
+                                    data-desc="{{ item.description }}"
+                                    onclick="openCalDetail(this)">
+                                    {{ item.title }}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</main>
+
+{% if is_s5 %}
+<!-- S5 Mark Custom Date Modal -->
+<div id="markDateModal" class="modal-backdrop" onclick="if(event.target === this) this.classList.remove('active');">
+    <div class="modal-box" style="max-width: 460px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3>Mark Custom Date</h3>
+            <button type="button" onclick="document.getElementById('markDateModal').classList.remove('active')" class="close-btn">&times;</button>
+        </div>
+
+        <form method="POST" action="{% url 'main:add_calendar_note' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" required placeholder="e.g. Hari Libur Nasional / Rapat Evaluasi">
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" name="date" value="{{ default_date }}" required>
+            </div>
+            <div class="form-group">
+                <label>Marker Color</label>
+                <select name="color" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                    <option value="GREEN">Forest Green (Milestone / Briefing)</option>
+                    <option value="AMBER">Amber Gold (Reminder / Deadline)</option>
+                    <option value="RED">Crimson Red (Holiday / High-Alert)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;" placeholder="Details about this marked date..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary-full">Save Marker</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Calendar Event Detail Pop-up -->
+<div id="calDetailModal" class="modal-backdrop" onclick="if(event.target === this) this.classList.remove('active');">
+    <div class="modal-box" style="max-width: 460px;">
+        <div style="display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 10px;">
+            <div>
+                <span id="calDetailSub" style="display: block; font-size: 0.8rem; font-weight: 600; color: #6b7280; margin-bottom: 4px;"></span>
+                <h3 id="calDetailTitle" style="font-size: 1.35rem; color: #111827;"></h3>
+            </div>
+            <button type="button" onclick="document.getElementById('calDetailModal').classList.remove('active')" class="close-btn">&times;</button>
+        </div>
+
+        <p id="calDetailDesc" style="color: #374151; font-size: 0.95rem; line-height: 1.6; white-space: pre-line; margin-bottom: 18px;"></p>
+
+        {% if is_s5 %}
+        <form id="deleteCalNoteForm" method="POST" action="" style="display: none; border-top: 1px solid #e5e7eb; padding-top: 14px;" onsubmit="return confirm('Remove this custom calendar marker?');">
+            {% csrf_token %}
+            <button type="submit" class="btn-reject" style="width: 100%;">Remove Custom Marker</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function openCalDetail(btn) {
+        document.getElementById('calDetailTitle').textContent = btn.getAttribute('data-title');
+        document.getElementById('calDetailSub').textContent = btn.getAttribute('data-subtitle');
+        document.getElementById('calDetailDesc').textContent = btn.getAttribute('data-desc');
+
+        const deleteForm = document.getElementById('deleteCalNoteForm');
+        if (deleteForm) {
+            if (btn.getAttribute('data-type') === 'custom') {
+                const noteId = btn.getAttribute('data-id');
+                deleteForm.action = `/calendar/${noteId}/delete/`;
+                deleteForm.style.display = 'block';
+            } else {
+                deleteForm.style.display = 'none';
+            }
+        }
+
+        document.getElementById('calDetailModal').classList.add('active');
+    }
+</script>
+{% endblock %}
+

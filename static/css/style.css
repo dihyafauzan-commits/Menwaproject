@@ -10,34 +10,10 @@ body {
     overflow-x: hidden;
 }
 
-/* White Header */
-.top-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 64px;
-    background-color: #ffffff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 24px;
-    z-index: 1000;
-}
-
 .header-left {
     display: flex;
     align-items: center;
     gap: 16px;
-}
-
-.menu-btn {
-    background: none;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-    color: #1f2937;
 }
 
 .brand-logo {
@@ -189,12 +165,6 @@ html {
     scroll-behavior: smooth;
 }
 
-/* Activities Section Below Hero */
-.activities-section {
-    padding: 80px 24px;
-    background-color: #f9fafb;
-}
-
 .section-container {
     max-width: 1200px;
     margin: 0 auto;
@@ -220,22 +190,6 @@ html {
     color: #4b5563;
     line-height: 1.6;
     font-size: 1.05rem;
-}
-
-/* Role-based Management Button */
-.btn-manage {
-    display: inline-block;
-    background-color: #111827;
-    color: #ffffff;
-    padding: 10px 18px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-.btn-manage:hover {
-    background-color: #374151;
 }
 
 /* Horizontal Scroll Container */
@@ -346,23 +300,6 @@ html {
     font-size: 0.95rem;
 }
 
-.btn-primary-full {
-    width: 100%;
-    background-color: #111827;
-    color: #ffffff;
-    padding: 12px;
-    border: none;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn-primary-full:hover {
-    background-color: #374151;
-}
-
 /* S5 Edit/Delete Overlay Buttons on Activity Cards */
 .card-admin-actions {
     position: absolute;
@@ -424,14 +361,6 @@ html {
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
-/* Redesigned Profile Header Banner & Avatar */
-.profile-banner {
-    height: 90px;
-    background: linear-gradient(135deg, #111827 0%, #374151 100%);
-    border-radius: 12px 12px 0 0;
-    margin: -36px -36px 0 -36px;
-}
-
 .profile-user-header {
     display: flex;
     align-items: center;
@@ -466,16 +395,6 @@ html {
     font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.3px;
-}
-
-.role-badge.s5 {
-    background-color: #111827;
-    color: #ffffff;
-}
-
-.role-badge.organik {
-    background-color: #e5e7eb;
-    color: #111827;
 }
 
 /* Two-Column Member Details Grid */
@@ -539,21 +458,6 @@ html {
     margin-bottom: 12px;
     background-color: #ffffff;
     flex-wrap: wrap;
-}
-
-.btn-approve {
-    background-color: #111827;
-    color: #ffffff;
-    padding: 8px 16px;
-    border: none;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.btn-approve:hover {
-    background-color: #374151;
 }
 
 .btn-reject {
@@ -625,17 +529,13 @@ html {
 .btn-rsvp-hadir {
     padding: 6px 14px;
     border-radius: 6px;
+    border-color: #1e4620;
     border: 1px solid #111827;
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     background-color: #ffffff;
-    color: #111827;
-}
-
-.btn-rsvp-hadir.active {
-    background-color: #111827;
-    color: #ffffff;
+    color: #1e4620;
 }
 
 .btn-rsvp-izin {
@@ -654,14 +554,6 @@ html {
     color: #ffffff;
 }
 
-/* Sticky Bottom Page Layout */
-body.page-layout {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background-color: #f3f4f6;
-}
-
 main.page-content {
     flex: 1;
     width: 100%;
@@ -671,13 +563,16 @@ main.page-content {
 
 /* Clean White Site Footer */
 .site-footer {
-    background-color: #ffffff;
-    border-top: 1px solid #e5e7eb;
+    position: relative;
+    z-index: 1001;
+    background-color: #3b1e54;
+    border-top: none;
     padding: 24px 20px;
-    color: #4b5563;
+    color: rgba(255, 255, 255, 0.85);
     font-size: 0.85rem;
     line-height: 1.6;
 }
+
 
 .footer-inner {
     max-width: 1200px;
@@ -690,5 +585,330 @@ main.page-content {
 }
 
 .footer-inner strong {
-    color: #111827;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-self: start;
+}
+
+.header-center {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: center;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+}
+
+/* Sidebar Flex Layout so Logout Stays at the Very Bottom */
+.sidebar {
+    position: fixed;
+    top: 64px;
+    left: -260px;
+    width: 260px;
+    height: calc(100vh - 64px);
+    background-color: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    transition: left 0.3s ease;
+    z-index: 999;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-links {
+    list-style: none;
+    flex: 1;
+}
+
+.sidebar-footer {
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.sidebar-footer a {
+    display: block;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: #dc2626;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+.sidebar-footer a:hover {
+    background-color: #fee2e2;
+}
+
+/* Header Emblem Logos */
+.brand-logos {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.brand-logos img {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.brand-logos:hover img {
+    transform: scale(1.04);
+}
+
+/* 1. Main Page Background (Subtle Sage Off-White) */
+body.page-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f4f5f2;
+}
+
+.activities-section {
+    padding: 80px 24px;
+    background-color: #f4f5f2;
+}
+
+/* 2. Top Header (Deep Menwa Purple) */
+.top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 64px;
+    background-color: #3b1e54;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 1000;
+}
+
+.menu-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #ffffff;
+}
+
+.header-center a {
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 500;
+    font-size: 0.9rem;
+    padding: 6px 16px;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header-center a:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+
+.header-center a.active {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+/* 3. Primary Buttons & Badges (Tactical Forest Green) */
+.btn-rsvp-hadir.active {
+    background-color: #1e4620;
+    color: #ffffff;
+    border-color: #1e4620;
+}
+
+.btn-manage,
+.btn-approve {
+    display: inline-block;
+    background-color: #1e4620;
+    color: #ffffff;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-primary-full {
+    display: block;
+    width: 100%;
+    background-color: #1e4620;
+    color: #ffffff;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-manage:hover,
+.btn-approve:hover,
+.btn-primary-full:hover {
+    background-color: #143016;
+}
+
+/* 4. Profile Banner & Role Badges */
+.profile-banner {
+    height: 90px;
+    background: linear-gradient(135deg, #3b1e54 0%, #1e4620 100%);
+    border-radius: 12px 12px 0 0;
+    margin: -36px -36px 0 -36px;
+}
+
+.role-badge.s5 {
+    background-color: #3b1e54;
+    color: #ffffff;
+}
+
+.role-badge.organik {
+    background-color: #e6ede6;
+    color: #1e4620;
+}
+
+/* Monthly Calendar Grid */
+.calendar-wrapper {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
+    border-top: 1px solid #e5e7eb;
+    border-left: 1px solid #e5e7eb;
+}
+
+.calendar-day-header {
+    background-color: #f9fafb;
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    color: #4b5563;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.calendar-cell {
+    min-height: 115px;
+    padding: 8px;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.calendar-cell.empty {
+    background-color: #f9fafb;
+}
+
+.calendar-cell.today {
+    background-color: #f5f3ff;
+}
+
+.day-number {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+}
+
+.calendar-cell.today .day-number {
+    background-color: #3b1e54;
+    color: #ffffff;
+}
+
+/* Color-Coded Event Pills */
+.cal-pill {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.2s ease;
+}
+
+.cal-pill:hover {
+    opacity: 0.88;
+}
+
+/* Training & Duty Schedule = Menwa Purple */
+.badge-purple {
+    background-color: #3b1e54;
+}
+
+/* S5 Custom Markers = Distinct Colors */
+.badge-green {
+    background-color: #1e4620;
+}
+
+.badge-amber {
+    background-color: #b45309;
+}
+
+.badge-red {
+    background-color: #b91c1c;
+}
+
+.calendar-day-header.sunday {
+    color: #b91c1c;
+}
+
+.calendar-cell.sunday {
+    background-color: #fef2f2;
+}
+
+.calendar-cell.sunday .day-number {
+    color: #b91c1c;
+}
+
+.calendar-cell.today.sunday .day-number {
+    background-color: #b91c1c;
+    color: #ffffff;
 }

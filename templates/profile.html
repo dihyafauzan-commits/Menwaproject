@@ -62,19 +62,24 @@
                             {% endif %}
                         </div>
                     </div>
-
-                    {% if user.profile %}
-                 <div style="padding-top: 36px;">
-                     <button type="button" onclick="document.getElementById('editProfileModal').classList.add('active')" class="btn-approve">
-                         Edit Profile
-                     </button>
-                 </div>
-                 {% endif %}
+                    <div style="padding-top: 36px; display: flex; gap: 8px; align-items: center;">
+                        {% if user.profile %}
+                            <button type="button" onclick="document.getElementById('editProfileModal').classList.add('active')" class="btn-approve">
+                                Edit Profile
+                            </button>
+                        {% endif %}
+                        <a href="{% url 'main:logout' %}" class="btn-reject" style="text-decoration: none;">Logout</a>
+                    </div>
                 </div>
-
 
                 {% if user.profile %}
                     <div class="profile-details-grid">
+                        {% if user.profile.diksar_id %}
+                        <div class="detail-item" style="border-color: #111827; background-color: #ffffff;">
+                            <span class="detail-label">Diksar ID (Primary)</span>
+                            <span class="detail-value">{{ user.profile.diksar_id }}</span>
+                        </div>
+                        {% endif %}
                         <div class="detail-item">
                             <span class="detail-label">NPM</span>
                             <span class="detail-value">{{ user.profile.npm }}</span>
