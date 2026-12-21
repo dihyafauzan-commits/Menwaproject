@@ -35,7 +35,7 @@ SECRET_KEY = 'django-insecure-79@_ix*!@9b30%%lt45ui3v&&ub7v14&kwgc6#47l870en45tg
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "dihya-fauzan-myportofolio.pws.cs.ui.ac.id"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "dihya-fauzan-menwaproject.pws.cs.ui.ac.id"]
 
 
 # Application definition
@@ -47,8 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'homepage',
-    'mainApplication',
+    'main',
     'rest_framework',
 ]
 
@@ -63,7 +62,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'portofolio.urls'
+ROOT_URLCONF = 'Menwa.urls'
 
 TEMPLATES = [
     {
@@ -82,7 +81,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'portofolio.wsgi.application'
+WSGI_APPLICATION = 'Menwa.wsgi.application'
 
 
 # Database
@@ -168,4 +167,4 @@ MAILERS = {
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-CSRF_TRUSTED_ORIGINS = ["https://dihya-fauzan-myportofolio.pws.cs.ui.ac.id/"]
+CSRF_TRUSTED_ORIGINS = ["https://dihya-fauzan-menwaproject.pws.cs.ui.ac.id/"]

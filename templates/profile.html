@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Resimen Mahasiswa</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body style="background-color: #f3f4f6;">
+
+    <header class="top-header">
+        <div class="header-left">
+            <a href="{% url 'main:show_main' %}" class="brand-logo">Resimen Mahasiswa</a>
+        </div>
+        <nav class="header-nav">
+            <a href="{% url 'main:show_main' %}">Home</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'main:logout' %}" class="btn-login">Logout</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="auth-page-wrapper">
+        {% for message in messages %}
+            <div style="width: 100%; max-width: 680px; padding: 12px 16px; margin-bottom: 16px; border-radius: 8px; background: #111827; color: #ffffff; font-size: 0.92rem;">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% if not user.is_authenticated %}
+            <!-- Guest View: Login Form -->
+            <div class="auth-card">
+                <h2 style="margin-bottom: 8px;">Member Profile & Login</h2>
+                <p style="color: #6b7280; margin-bottom: 24px; font-size: 0.95rem;">
+                    Only verified members of Resimen Mahasiswa Wira Makara can log in.
+                </p>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>NPM</label>
+                        <input type="text" name="npm" placeholder="Enter your NPM" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 22px;">
+                        <label>Password</label>
+                        <input type="password" name="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" name="login_submit" class="btn-primary-full">Login</button>
+                </form>
+
+                <p style="margin-top: 20px; text-align: center; color: #4b5563; font-size: 0.92rem;">
+                    Menwa member without an account? <a href="{% url 'main:register' %}" style="font-weight: 600; color: #111827;">Register here</a>
+                </p>
+            </div>
+        {% else %}
+
+            <!-- Logged-in Member Profile Card -->
+            <div class="auth-card wide" style="margin-bottom: 24px; overflow: hidden;">
+                <div class="profile-banner"></div>
+
+                <div class="profile-user-header">
+                    <div style="display: flex; align-items: flex-end; gap: 16px;">
+                        <div class="profile-avatar" style="overflow: hidden;">
+                            {% if user.profile.profile_picture %}
+                                <img src="{{ user.profile.profile_picture.url }}" alt="Profile Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                {{ user.profile.full_name|default:user.username|slice:":1" }}
+                            {% endif %}
+                        </div>
+                        <div style="padding-top: 36px;">
+                            <h2 style="margin-bottom: 4px; color: #111827; font-size: 1.35rem;">
+                                {{ user.profile.full_name|default:user.username }}
+                            </h2>
+                            {% if is_s5 %}
+                                <span class="role-badge s5">S5 &middot; Administrator</span>
+                            {% else %}
+                                <span class="role-badge organik">{{ user.profile.get_role_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if user.profile %}
+                    <form method="POST" enctype="multipart/form-data" style="padding-top: 36px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="upload_avatar" value="1">
+                        <label for="avatarInput" class="btn-approve" style="display: inline-block; cursor: pointer;">
+                            Change Photo
+                        </label>
+                        <input type="file" id="avatarInput" name="profile_picture" accept="image/*" style="display: none;" onchange="this.form.submit();">
+                    </form>
+                    {% endif %}
+                </div>
+
+
+                {% if user.profile %}
+                    <div class="profile-details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">NPM</span>
+                            <span class="detail-value">{{ user.profile.npm }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Entry Year</span>
+                            <span class="detail-value">{{ user.profile.entry_year }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Faculty</span>
+                            <span class="detail-value">{{ user.profile.faculty }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Program Degree</span>
+                            <span class="detail-value">{{ user.profile.program_degree }}</span>
+                        </div>
+                        <div class="detail-item" style="grid-column: 1 / -1;">
+                            <span class="detail-label">Campus Email</span>
+                            <span class="detail-value">{{ user.profile.campus_email }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <p style="color: #6b7280; font-size: 0.92rem; padding-top: 12px; border-top: 1px solid #e5e7eb;">
+                        Superuser account ({{ user.username }}). No linked student profile details yet.
+                    </p>
+                {% endif %}
+            </div>
+
+            {% if is_s5 %}
+            <!-- S5 Member Verification Queue (Approve as Organik or Reject only) -->
+            <div class="auth-card wide">
+                <div class="queue-header">
+                    <h3 style="color: #111827;">S5 Member Verification Queue</h3>
+                    <span class="queue-count">{{ pending_members.count }} Pending</span>
+                </div>
+
+                {% for pending in pending_members %}
+                    <div class="pending-item">
+                        <div>
+                            <p style="font-weight: 700; color: #111827; margin-bottom: 4px;">
+                                {{ pending.full_name }} <span style="font-weight: 500; color: #6b7280;">({{ pending.npm }})</span>
+                            </p>
+                            <p style="font-size: 0.88rem; color: #4b5563; margin-bottom: 2px;">
+                                {{ pending.faculty }} &middot; {{ pending.program_degree }} &middot; Angkatan {{ pending.entry_year }}
+                            </p>
+                            <p style="font-size: 0.85rem; color: #6b7280;">{{ pending.campus_email }}</p>
+                        </div>
+
+                        <form method="POST" action="{% url 'main:approve_member' pending.id %}" style="display:flex; gap:8px;">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="approve_organik" class="btn-approve">Approve as Organik</button>
+                            <button type="submit" name="action" value="reject" class="btn-reject">Reject</button>
+                        </form>
+                    </div>
+                {% empty %}
+                    <p style="color: #6b7280; text-align: center; padding: 20px 0;">
+                        No pending member registrations right now.
+                    </p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endif %}
+    </main>
+</body>
+</html>
+
+

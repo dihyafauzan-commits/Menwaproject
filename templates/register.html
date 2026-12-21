@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Registration - Resimen Mahasiswa</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body style="background-color: #f9fafb;">
+
+    <header class="top-header">
+        <div class="header-left">
+            <a href="{% url 'main:show_main' %}" class="brand-logo">Resimen Mahasiswa</a>
+        </div>
+        <nav class="header-nav">
+            <a href="{% url 'main:profile' %}">Back to Profile</a>
+        </nav>
+    </header>
+
+    <main class="auth-page-wrapper">
+        <div class="auth-card">
+            <h2 style="margin-bottom: 8px;">Organik Registration</h2>
+            <p style="color: #6b7280; margin-bottom: 24px;">Your account will be reviewed by S5 before login access is granted.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <small style="color: #dc2626;">{{ field.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn-primary-full" style="margin-top: 8px;">Submit Registration</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

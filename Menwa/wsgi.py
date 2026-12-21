@@ -11,6 +11,6 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Menwaproject.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Menwa.settings')
 
 application = get_wsgi_application()

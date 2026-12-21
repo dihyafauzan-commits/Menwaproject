@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menwa - Wira Makara UI</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- White Top Header -->
+    <header class="top-header">
+        <div class="header-left">
+            <button id="sidebarToggle" class="menu-btn" aria-label="Toggle Sidebar">&#9776;</button>
+            <a href="#" class="brand-logo">Resimen Mahasiswa</a>
+        </div>
+        <nav class="header-nav">
+            <a href="#about">About</a>
+            <a href="{% url 'main:activities' %}">Activities</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'main:profile' %}" class="nav-avatar-btn" title="View Profile">
+                    {% if user.profile.profile_picture %}
+                        <img src="{{ user.profile.profile_picture.url }}" alt="Profile">
+                    {% else %}
+                        {{ user.profile.full_name|default:user.username|slice:":1" }}
+                    {% endif %}
+                </a>
+            {% else %}
+                <a href="{% url 'main:profile' %}" class="btn-login">Log in</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <!-- Collapsible Sidebar for Future Use -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <span>Navigation</span>
+            <button id="closeSidebar" class="close-btn">&times;</button>
+        </div>
+        <ul class="sidebar-links">
+            <li><a href="#">Dashboard</a></li>
+            <li><a href="#">Member Directory</a></li>
+            <li><a href="#">Training Schedule</a></li>
+            <li><a href="#">Documents</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Hero Section with Background Image -->
+    <section class="hero-section">
+        <div class="hero-overlay">
+            <div class="hero-content">
+                <h1>Resimen Mahasiswa Wira Makara</h1>
+                <p>Universitas Indonesia &middot; Widya Castrena Dharma Siddha</p>
+                <a href="#activities" class="cta-button">Explore Our Activities</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scrollable Section: About & Horizontal Activity Cards -->
+    <section id="activities" class="activities-section">
+        <div class="section-container">
+            <div class="section-header">
+                <div>
+                    <h2>Our Activities</h2>
+                    <p class="about-text">
+                        Wira Makara develops student leadership, physical endurance, and civic readiness through 
+                        field training, survival workshops, community service, and campus ceremonies.
+                    </p>
+                </div>
+
+                <!-- Only visible to S5 -->
+                {% if can_manage %}
+                <div class="admin-controls">
+                    <a href="{% url 'main:activities' %}" class="btn-manage">Manage Activities</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Horizontal Scrollable Carousel of Image Buttons -->
+            <div class="horizontal-scroll-wrapper">
+                {% for activity in activities %}
+                <a href="{% url 'main:activities' %}?open={{ activity.id }}" class="activity-card-btn">
+                    {% if activity.display_cover %}
+                        <img src="{{ activity.display_cover }}" alt="{{ activity.title }}">
+                    {% endif %}
+                    <div class="card-gradient"></div>
+                    <span class="card-label">{{ activity.title }}</span>
+                </a>
+                {% empty %}
+                <p style="color: #6b7280; padding: 20px 0;">
+                    No featured activities yet. {% if can_manage %}<a href="{% url 'main:activities' %}" style="font-weight: 600; color: #111827;">Go to Activities</a> to create and showcase one!{% endif %}
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Simple Script to Open/Close Sidebar -->
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const closeBtn = document.getElementById('closeSidebar');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+        });
+
+        const detailModal = document.getElementById('detailModal');
+
+        function openDetailModal(card) {
+            if (!detailModal) return;
+            document.getElementById('detailTitle').textContent = card.getAttribute('data-title');
+            document.getElementById('detailDesc').textContent = card.getAttribute('data-desc');
+            document.getElementById('detailImg').src = card.getAttribute('data-img');
+            document.getElementById('detailDate').textContent = 'Posted ' + card.getAttribute('data-date');
+            detailModal.classList.add('active');
+        }
+
+        function closeDetailModal() {
+            if (!detailModal) return;
+            detailModal.classList.remove('active');
+        }
+    </script>
+</body>
+</html>

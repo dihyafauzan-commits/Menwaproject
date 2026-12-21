@@ -1,0 +1,601 @@
+/* Reset & Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+/* White Header */
+.top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 64px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 1000;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.menu-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #1f2937;
+}
+
+.brand-logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    text-decoration: none;
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-nav a {
+    text-decoration: none;
+    color: #374151;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.header-nav a:hover {
+    color: #111827;
+}
+
+.btn-login {
+    background-color: #111827;
+    color: #ffffff !important;
+    padding: 8px 16px;
+    border-radius: 6px;
+}
+
+/* Sidebar (Hidden off-screen until toggled) */
+.sidebar {
+    position: fixed;
+    top: 64px; /* Sits right below the white header */
+    left: -260px;
+    width: 260px;
+    height: calc(100vh - 64px);
+    background-color: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    transition: left 0.3s ease;
+    z-index: 999;
+    padding: 20px;
+}
+
+.sidebar.open {
+    left: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    margin-bottom: 16px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.sidebar-links {
+    list-style: none;
+}
+
+.sidebar-links li {
+    margin-bottom: 12px;
+}
+
+.sidebar-links a {
+    display: block;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: #1f2937;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.sidebar-links a:hover {
+    background-color: #f3f4f6;
+}
+
+/* Full-Screen Hero Background Image */
+.hero-section {
+    margin-top: 64px; /* Offset for fixed header */
+    height: calc(100vh - 64px);
+    width: 100%;
+    background-image: url('../img/hero-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Dark tint overlay so white text stays readable over any photo */
+.hero-overlay {
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.hero-content {
+    max-width: 700px;
+    color: #ffffff;
+}
+
+.hero-content h1 {
+    font-size: 2.75rem;
+    margin-bottom: 12px;
+    line-height: 1.2;
+}
+
+.hero-content p {
+    font-size: 1.15rem;
+    margin-bottom: 24px;
+    color: #e5e7eb;
+}
+
+.cta-button {
+    display: inline-block;
+    background-color: #ffffff;
+    color: #111827;
+    padding: 12px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.cta-button:hover {
+    background-color: #f3f4f6;
+}
+
+/* Smooth scrolling when clicking Explore button */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Activities Section Below Hero */
+.activities-section {
+    padding: 80px 24px;
+    background-color: #f9fafb;
+}
+
+.section-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+}
+
+.section-header h2 {
+    font-size: 2rem;
+    color: #111827;
+    margin-bottom: 12px;
+}
+
+.about-text {
+    max-width: 680px;
+    color: #4b5563;
+    line-height: 1.6;
+    font-size: 1.05rem;
+}
+
+/* Role-based Management Button */
+.btn-manage {
+    display: inline-block;
+    background-color: #111827;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.btn-manage:hover {
+    background-color: #374151;
+}
+
+/* Horizontal Scroll Container */
+.horizontal-scroll-wrapper {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding-bottom: 16px;
+    scroll-snap-type: x mandatory;
+}
+
+/* Custom subtle scrollbar */
+.horizontal-scroll-wrapper::-webkit-scrollbar {
+    height: 8px;
+}
+
+.horizontal-scroll-wrapper::-webkit-scrollbar-thumb {
+    background-color: #d1d5db;
+    border-radius: 4px;
+}
+
+/* Image Button Card */
+.activity-card-btn {
+    position: relative;
+    flex: 0 0 300px; /* Fixed width so cards line up horizontally and scroll */
+    height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    scroll-snap-align: start;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.activity-card-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
+}
+
+.activity-card-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Dark bottom-right gradient so white text is always legible */
+.card-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top left, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.15) 55%, transparent 100%);
+}
+
+/* Bottom-right text label */
+.card-label {
+    position: absolute;
+    bottom: 14px;
+    right: 16px;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-align: right;
+    z-index: 2;
+    max-width: 85%;
+}
+
+/* Centering Wrapper for Profile & Registration Pages */
+.auth-page-wrapper {
+    min-height: calc(100vh - 64px);
+    margin-top: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    padding: 36px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card.wide {
+    max-width: 680px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #111827;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+.btn-primary-full {
+    width: 100%;
+    background-color: #111827;
+    color: #ffffff;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary-full:hover {
+    background-color: #374151;
+}
+
+/* S5 Edit/Delete Overlay Buttons on Activity Cards */
+.card-admin-actions {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    gap: 6px;
+    z-index: 3;
+}
+
+.card-action-btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #ffffff;
+}
+
+.card-action-btn.edit {
+    background-color: rgba(17, 24, 39, 0.85);
+}
+
+.card-action-btn.edit:hover {
+    background-color: #111827;
+}
+
+.card-action-btn.delete {
+    background-color: rgba(220, 38, 38, 0.85);
+}
+
+.card-action-btn.delete:hover {
+    background-color: #dc2626;
+}
+
+/* Modal Backdrop & Box */
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-backdrop.active {
+    display: flex;
+}
+
+.modal-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 460px;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Redesigned Profile Header Banner & Avatar */
+.profile-banner {
+    height: 90px;
+    background: linear-gradient(135deg, #111827 0%, #374151 100%);
+    border-radius: 12px 12px 0 0;
+    margin: -36px -36px 0 -36px;
+}
+
+.profile-user-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: -36px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.profile-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background-color: #1f2937;
+    color: #ffffff;
+    border: 4px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.role-badge.s5 {
+    background-color: #111827;
+    color: #ffffff;
+}
+
+.role-badge.organik {
+    background-color: #e5e7eb;
+    color: #111827;
+}
+
+/* Two-Column Member Details Grid */
+.profile-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.detail-item {
+    background-color: #f9fafb;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #f3f4f6;
+}
+
+.detail-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+.detail-value {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+/* S5 Verification Queue Cards */
+.queue-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.queue-count {
+    background-color: #fef3c7;
+    color: #92400e;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.pending-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background-color: #ffffff;
+    flex-wrap: wrap;
+}
+
+.btn-approve {
+    background-color: #111827;
+    color: #ffffff;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-approve:hover {
+    background-color: #374151;
+}
+
+.btn-reject {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-reject:hover {
+    background-color: #fecaca;
+}
+
+/* Round Profile Avatar in Top Header */
+.nav-avatar-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #111827;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    text-decoration: none;
+    overflow: hidden;
+    border: 2px solid #e5e7eb;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-avatar-btn:hover {
+    transform: scale(1.06);
+    border-color: #111827;
+}
+
+.nav-avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
